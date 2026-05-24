@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏥 MAE — Medical Multi-Agent system with Experience
+# 🏥 EMR — Medical Multi-Agent system with Experience
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue.svg?logo=python)](https://www.python.org/)
 [![LangGraph](https://img.shields.io/badge/LangGraph-0.6.7-green.svg)](https://langchain-ai.github.io/langgraph/)
@@ -31,7 +31,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                     🚀 MAE 工作流程                           │
+│                     🚀 EMR 工作流程                           │
 ├─────────────────────────────────────────────────────────────┤
 │                                                             │
 │  ┌─────────────┐    ┌─────────────────┐    ┌─────────────┐ │
@@ -67,26 +67,26 @@
 ## 📁 文件结构
 
 ```
-MAE/
-├── 📄 README.md                 # 项目说明文档（就是本文件！）
-├── 📄 run.py                    # 🚀 主程序入口
-├── 📄 run.sh                    # 🖥️ 命令行运行示例脚本
-├── 📄 environment.yml           # 🐍 Conda 环境配置文件
+EMR/
+├── 📄 README.md                 # Project documentation (this file!)
+├── 📄 run.py                    # 🚀 Main program entry point
+├── 📄 run.sh                    # 🖥️ Command-line run example script
+├── 📄 environment.yml           # 🐍 Conda environment configuration file
 │
-└── 📂 MAE/                      # 📦 核心源码包
-    ├── 📄 __init__.py           # 包入口，导出核心类与函数
-    ├── 📄 agent_state.py        # 🗂️ MedicalState 状态定义（LangGraph TypedDict）
-    ├── 📄 api_backend.py        # 🔌 LLM API 后端封装（支持 DeepSeek / OpenAI 等）
-    ├── 📄 experience.py         # 📚 ExperienceLibrary & Experience 经验库核心
-    ├── 📄 load_datasets.py      # 📥 数据集加载器（MedQA / MedMCQA / PubMedQA）
-    ├── 📄 util.py               # 🛠️ 工具函数（评估结果保存等）
+└── 📂 EMR/                      # 📦 Core source code package
+    ├── 📄 __init__.py           # Package entry, exports core classes and functions
+    ├── 📄 agent_state.py        # 🗂️ MedicalState state definition (LangGraph TypedDict)
+    ├── 📄 api_backend.py        # 🔌 LLM API backend wrapper (supports DeepSeek / OpenAI, etc.)
+    ├── 📄 experience.py         # 📚 ExperienceLibrary & Experience core
+    ├── 📄 load_datasets.py      # 📥 Dataset loader (MedQA / MedMCQA / PubMedQA)
+    ├── 📄 util.py               # 🛠️ Utility functions (evaluation result saving, etc.)
     │
-    └── 📂 agents/               # 🤖 智能体模块
-        ├── 📄 planner_agent.py      # 📝 规划 Agent：医学领域分配
-        ├── 📄 department_agent.py   # 🩺 科室 Agent：多学科并行分析
-        ├── 📄 summary_agent.py      # 📊 汇总 Agent：综合判断与答案提取
-        ├── 📄 collector.py          # 🔍 经验收集器：从推理轨迹挖掘经验
-        └── 📄 updater.py            # 🔄 经验更新器：分层更新经验库
+    └── 📂 agents/               # 🤖 Agent modules
+        ├── 📄 planner_agent.py      # 📝 Planner Agent: Medical domain assignment
+        ├── 📄 department_agent.py   # 🩺 Department Agent: Multidisciplinary parallel analysis
+        ├── 📄 summary_agent.py      # 📊 Summary Agent: Comprehensive judgment and answer extraction
+        ├── 📄 collector.py          # 🔍 Experience Collector: Mining experience from reasoning trajectories
+        └── 📄 updater.py            # 🔄 Experience Updater: Hierarchical experience library updates
 ```
 
 ---
@@ -96,9 +96,9 @@ MAE/
 ### 1️⃣ 环境配置
 
 ```bash
-# 创建并激活 Conda 环境
+# Create and activate Conda environment
 conda env create -f environment.yml
-conda activate mae
+conda activate emr
 ```
 
 > 💡 环境包含：Python 3.10、LangGraph、FlagEmbedding、Transformers、Torch 等核心依赖。

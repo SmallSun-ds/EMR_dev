@@ -1,19 +1,19 @@
 """
-MAE (Medical Multi-Agent system with Experience)
-基于多智能体协作和经验学习的医学问答系统
+EMR (Medical Multi-Agent system with Experience)
+Medical QA system based on multi-agent collaboration and experience learning
 
-主要流程：
-1. Planner Agent: 分配医学领域
-2. Department Agents: 多科室并行分析（带经验检索）
-3. Summary Agent: 综合分析并得出最终答案（带经验检索）
-4. Collector: 从完整轨迹中收集经验（train模式）
-5. Updater: 更新经验库（train模式）
+Main workflow:
+1. Planner Agent: Assign medical domains
+2. Department Agents: Multi-department parallel analysis (with experience retrieval)
+3. Summary Agent: Comprehensive analysis and final answer derivation (with experience retrieval)
+4. Collector: Collect experiences from complete trajectories (train mode)
+5. Updater: Update experience library (train mode)
 """
 
 import logging
 import argparse
 
-from MAE import (
+from EMR import (
     APIBackend,
     MedicalState,
     load_datasets,
@@ -24,8 +24,8 @@ from MAE import (
     summary_agent,
     update_exp_library,
 )
-from MAE.util import save_eval_results
-from MAE.agents.collector import collect_experience_from_trajectory
+from EMR.util import save_eval_results
+from EMR.agents.collector import collect_experience_from_trajectory
 
 from langgraph.graph import StateGraph, START, END
 from FlagEmbedding import FlagModel
@@ -44,18 +44,18 @@ def get_app(
     exp_library: ExperienceLibrary,
 ) -> StateGraph:
     """
-    构建 LangGraph 工作流
+    Build LangGraph workflow
 
-    流程：START → planner → department → summary → END
+    Workflow: START → planner → department → summary → END
 
-    每个 Agent 都支持经验检索：
-    - planner: 检索相关经验以改进领域分配
-    - department: 检索 Golden 和 Warning 经验进行分析
-    - summary: 检索经验以辅助综合判断
+    Each Agent supports experience retrieval:
+    - planner: Retrieve relevant experiences to improve domain assignment
+    - department: Retrieve Golden and Warning experiences for analysis
+    - summary: Retrieve experiences to assist comprehensive judgment
     """
     graph = StateGraph(state_schema=MedicalState)
 
-    # Planner Agent: 分配领域，检索经验辅助决策
+    # Planner Agent: Assign domains, retrieve experiences to assist decision-making
     graph.add_node(
         "planner",
         lambda state: planner_agent(
@@ -68,7 +68,7 @@ def get_app(
         ),
     )
 
-    # Department Agents: 多科室分析，检索经验辅助推理
+    # Department Agents: Multi-department analysis, retrieve experiences to assist reasoning
     graph.add_node(
         "department",
         lambda state: department_agent(
@@ -79,7 +79,7 @@ def get_app(
         ),
     )
 
-    # Summary Agent: 综合分析，检索经验辅助决策
+    # Summary Agent: Comprehensive analysis, retrieve experiences to assist decision-making
     graph.add_node(
         "summary",
         lambda state: summary_agent(
@@ -107,12 +107,12 @@ def run_train_mode(
     args: argparse.Namespace,
 ) -> ExperienceLibrary:
     """
-    训练模式：运行推理并收集经验更新经验库
+    Train mode: Run inference and collect experiences to update the experience library
 
-    根据论文 Section 3.2 和 3.3：
-    1. 生成完整的推理轨迹
-    2. 从轨迹中挖掘经验（Golden/Warning）
-    3. 分层更新经验库（Principle/Pattern/Case）
+    According to paper Section 3.2 and 3.3:
+    1. Generate complete reasoning trajectories
+    2. Mine experiences from trajectories (Golden/Warning)
+    3. Hierarchically update experience library (Principle/Pattern/Case)
     """
     logging.info("=" * 70)
     logging.info("🚀 Running in TRAIN mode")
@@ -125,11 +125,11 @@ def run_train_mode(
         logging.info(f"📋 Processing Sample [{idx + 1}/{len(data)}]")
         logging.info(f"{'=' * 70}")
 
-        # 初始化 Experience 对象
+        # Initialize Experience object
         item["experience"] = Experience()
         item["trajectory"] = {}
 
-        # 运行多智能体推理流程
+        # Run multi-agent reasoning workflow
         state = app.invoke(item)
 
         logging.info(f"\n📊 Sample {idx + 1} Result:")
@@ -140,11 +140,11 @@ def run_train_mode(
             f"   Correct: {state['pred_answer'].upper() == state['answer_idx'].upper()}"
         )
 
-        # 从完整轨迹中收集经验
+        # Collect experiences from complete trajectory
         logging.info(f"\n🔍 Collecting experience from trajectory...")
         exp_result = collect_experience_from_trajectory(llm, state)
 
-        # 将经验添加到 state['experience']
+        # Add experiences to state['experience']
         if exp_result["is_correct"]:
             state["experience"].golden.append(
                 {
@@ -164,16 +164,16 @@ def run_train_mode(
             )
             logging.info("⚠️ Added to Warning Experiences")
 
-        # 更新经验库
+        # Update experience library
         exp_library = update_exp_library(state["experience"], exp_library, llm)
 
         logging.info(f"\n{'=' * 70}")
 
-    # 保存经验库
+    # Save experience library
     logging.info(f"\n💾 Saving experience library to: {args.exp_path}")
     exp_library.save(args.exp_path)
 
-    # 同时导出 JSON 版本（便于查看）
+    # Also export JSON version (for easy viewing)
     json_path = args.exp_path.replace(".pkl", ".json")
     if not json_path.endswith(".json"):
         json_path += ".json"
@@ -196,9 +196,9 @@ def run_test_mode(
     args: argparse.Namespace,
 ) -> list:
     """
-    测试模式：运行推理并评估结果
+    Test mode: Run inference and evaluate results
 
-    加载已有经验库，使用经验检索辅助推理，但不更新经验库
+    Load existing experience library, use experience retrieval to assist reasoning, but do not update the experience library
     """
     logging.info("=" * 70)
     logging.info("🚀 Running in TEST mode")
@@ -213,13 +213,13 @@ def run_test_mode(
         logging.info(f"📋 Processing Sample [{idx + 1}/{len(data)}]")
         logging.info(f"{'=' * 70}")
 
-        # 运行多智能体推理流程
+        # Run multi-agent reasoning workflow
         state = app.invoke(item)
 
-        # 判断是否正确
+        # Determine correctness
         is_correct = state["pred_answer"].upper() == state["answer_idx"].upper()
 
-        # 收集评估结果
+        # Collect evaluation results
         eval_result = {
             "sample_id": idx + 1,
             "question": state["question"],
@@ -242,7 +242,7 @@ def run_test_mode(
 
         logging.info(f"\n{'=' * 70}")
 
-    # 计算并保存评估结果
+    # Calculate and save evaluation results
     correct_count = sum(1 for r in eval_results if r["is_correct"])
     accuracy = correct_count / len(eval_results) if eval_results else 0.0
 
@@ -261,10 +261,10 @@ def run_test_mode(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="MAE: Medical Multi-Agent system with Experience"
+        description="EMR: Medical Multi-Agent system with Experience"
     )
 
-    # 模型配置
+    # Model configuration
     parser.add_argument(
         "--model_name", default="deepseek-chat", help="LLM model name"
     )
@@ -272,7 +272,7 @@ if __name__ == "__main__":
         "--api_key", required=True, help="API key for LLM service"
     )
 
-    # 数据集配置
+    # Dataset configuration
     parser.add_argument(
         "--dataset_name",
         required=True,
@@ -282,7 +282,7 @@ if __name__ == "__main__":
         "--dataset_path", required=True, help="Path to dataset file"
     )
 
-    # 测试配置
+    # Test configuration
     parser.add_argument(
         "--test", type=bool, default=True, help="Run in test mode (subset)"
     )
@@ -293,7 +293,7 @@ if __name__ == "__main__":
         help="Number of samples to process in test mode",
     )
 
-    # 领域分配配置
+    # Domain assignment configuration
     parser.add_argument(
         "--NUM_QD",
         type=int,
@@ -307,7 +307,7 @@ if __name__ == "__main__":
         help="Number of domains to assign per option",
     )
 
-    # 运行模式
+    # Run mode
     parser.add_argument(
         "--mode",
         type=str,
@@ -316,7 +316,7 @@ if __name__ == "__main__":
         help="Mode: train (collects experience) or test (evaluation only)",
     )
 
-    # 嵌入模型配置
+    # Embedding model configuration
     parser.add_argument(
         "--embedding_model",
         type=str,
@@ -324,7 +324,7 @@ if __name__ == "__main__":
         help="Path to BGE embedding model",
     )
 
-    # 经验库配置
+    # Experience library configuration
     parser.add_argument(
         "--exp_path",
         type=str,
@@ -332,7 +332,7 @@ if __name__ == "__main__":
         help="Experience library save/load path",
     )
 
-    # 评估结果保存路径（test 模式必需）
+    # Evaluation results save path (required for test mode)
     parser.add_argument(
         "--eval_path",
         type=str,
@@ -342,14 +342,14 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
-    # test 模式下必须提供 eval_path
+    # eval_path must be provided in test mode
     if args.mode == "test" and args.eval_path is None:
         parser.error("--eval_path is required when mode is 'test'")
 
-    # 初始化 LLM
+    # Initialize LLM
     llm = APIBackend(model_name=args.model_name, api_key=args.api_key)
 
-    # 加载数据集
+    # Load dataset
     data = load_datasets(args.dataset_name, args.dataset_path)
     if args.test:
         data = data[: args.test_len]
@@ -358,24 +358,24 @@ if __name__ == "__main__":
     device = "cuda" if torch.cuda.is_available() else "cpu"
     logging.info(f"🔋 Using device: {device}")
 
-    # 加载 BGE 嵌入模型
+    # Load BGE embedding model
     logging.info(f"📚 Loading embedding model from: {args.embedding_model}")
     bge_model = FlagModel(
         args.embedding_model,
-        query_instruction_for_retrieval="为这个句子生成表示以用于检索相关文章：",
+        query_instruction_for_retrieval="Generate representation for this sentence to retrieve relevant articles:",
         use_fp16=True,
         device=device,
         multi_process=False,
     )
 
-    # 加载或创建经验库
+    # Load or create experience library
     logging.info(f"📚 Loading/Creating experience library from: {args.exp_path}")
     exp_library = ExperienceLibrary.from_file(args.exp_path, flag_model=bge_model)
 
-    # 构建工作流
+    # Build workflow
     app = get_app(llm, args, exp_library)
 
-    # 根据模式运行
+    # Run according to mode
     if args.mode == "train":
         exp_library = run_train_mode(app, data, llm, exp_library, args)
     else:  # test mode

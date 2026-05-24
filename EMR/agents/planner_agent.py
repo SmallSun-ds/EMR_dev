@@ -1,6 +1,6 @@
-from MAE.agent_state import MedicalState
-from MAE.api_backend import APIBackend
-from MAE.experience import ExperienceLibrary
+from EMR.agent_state import MedicalState
+from EMR.api_backend import APIBackend
+from EMR.experience import ExperienceLibrary
 import logging
 import re
 from typing import Dict, List, Any
@@ -8,59 +8,59 @@ from typing import Dict, List, Any
 
 def format_retrieved_experiences_for_planner(experiences: Dict[str, List[Dict[str, Any]]], exp_type: str, level: str) -> str:
     """
-    格式化检索到的经验为字符串（供 Planner 使用）
+    Format retrieved experiences as a string (for Planner use)
     
     Args:
-        experiences: 检索结果列表
-        exp_type: 经验类型 ("golden" 或 "warning")
-        level: 经验层次 ("principle", "pattern", "case")
+        experiences: Retrieval result list
+        exp_type: Experience type ("golden" or "warning")
+        level: Experience level ("principle", "pattern", "case")
     
     Returns:
-        格式化后的经验字符串
+        Formatted experience string
     """
     golden_list = experiences.get("golden", [])
     warning_list = experiences.get("warning", [])
     
     lines = []
     
-    # Golden 经验
+    # Golden experiences
     if golden_list:
-        lines.append(f"  【成功经验-{level}】")
+        lines.append(f"  [Golden Experience - {level}]")
         for i, exp in enumerate(golden_list, 1):
             score = exp.get('score', 0.0)
             text = exp.get('text', '')
-            lines.append(f"    {i}. {text} (相关度: {score:.3f})")
+            lines.append(f"    {i}. {text} (Relevance: {score:.3f})")
     
-    # Warning 经验
+    # Warning experiences
     if warning_list:
-        lines.append(f"  【失败教训-{level}】")
+        lines.append(f"  [Warning Experience - {level}]")
         for i, exp in enumerate(warning_list, 1):
             score = exp.get('score', 0.0)
             text = exp.get('text', '')
-            lines.append(f"    {i}. {text} (相关度: {score:.3f})")
+            lines.append(f"    {i}. {text} (Relevance: {score:.3f})")
     
-    return "\n".join(lines) if lines else "  暂无相关经验。"
+    return "\n".join(lines) if lines else "  No relevant experience available."
 
 
 def get_question_domains_prompt_with_exp(question: str, num_domains: int, retrieved_exps: Dict) -> tuple:
     """
-    生成获取问题领域的 prompt（带经验检索）
+    Generate prompt for obtaining question domains (with experience retrieval)
     
     Args:
-        question: 医学问题文本
-        num_domains: 需要分类的领域数量
-        retrieved_exps: 检索到的经验
+        question: Medical question text
+        num_domains: Number of domains to classify
+        retrieved_exps: Retrieved experiences
     
     Returns:
-        system_prompt: 系统角色设定
-        user_prompt: 用户任务提示
+        system_prompt: System role setting
+        user_prompt: User task prompt
     """
     domain_format = "Medical Field: " + " | ".join([f"Field{i+1}" for i in range(num_domains)])
     
-    # 格式化检索到的经验
-    principles_str = format_retrieved_experiences_for_planner(retrieved_exps.get("principle", {}), "principle", "原则")
-    patterns_str = format_retrieved_experiences_for_planner(retrieved_exps.get("pattern", {}), "pattern", "模式")
-    cases_str = format_retrieved_experiences_for_planner(retrieved_exps.get("case", {}), "case", "案例")
+    # Format retrieved experiences
+    principles_str = format_retrieved_experiences_for_planner(retrieved_exps.get("principle", {}), "principle", "Principle")
+    patterns_str = format_retrieved_experiences_for_planner(retrieved_exps.get("pattern", {}), "pattern", "Pattern")
+    cases_str = format_retrieved_experiences_for_planner(retrieved_exps.get("case", {}), "case", "Case")
     
     system_prompt = """You are a medical expert who specializes in categorizing medical scenarios into specific areas of medicine.
 You can leverage accumulated reasoning patterns from past experiences to improve domain assignment and avoid previously observed errors."""
@@ -72,17 +72,17 @@ You can leverage accumulated reasoning patterns from past experiences to improve
 
 ═══════════════════════════════════════════════════════════════
 
-📖 【Retrieved Relevant Experience】
+📖 [Retrieved Relevant Experience]
 
 The following experiences are retrieved from the experience library. Please consider them when assigning domains:
 
-【Principles】
+[Principles]
 {principles_str}
 
-【Patterns】
+[Patterns]
 {patterns_str}
 
-【Cases】
+[Cases]
 {cases_str}
 
 ⚠️ Note: If the above experiences are not relevant to the current question, please ignore them; 
@@ -102,25 +102,25 @@ Output only the formatted result, no explanation needed."""
 
 def get_options_domains_prompt_with_exp(question: str, options: dict, num_domains: int, retrieved_exps: Dict) -> tuple:
     """
-    生成获取选项领域的 prompt（带经验检索）
+    Generate prompt for obtaining option domains (with experience retrieval)
     
     Args:
-        question: 医学问题文本
-        options: 选项字典
-        num_domains: 每个选项需要分类的领域数量
-        retrieved_exps: 检索到的经验
+        question: Medical question text
+        options: Options dictionary
+        num_domains: Number of domains to classify for each option
+        retrieved_exps: Retrieved experiences
     
     Returns:
-        system_prompt: 系统角色设定
-        user_prompt: 用户任务提示
+        system_prompt: System role setting
+        user_prompt: User task prompt
     """
     options_str = " | ".join([f"{k}: {v}" for k, v in options.items()])
     domain_format = "Option - Medical Field: " + " | ".join([f"Field{i+1}" for i in range(num_domains)])
     
-    # 格式化检索到的经验
-    principles_str = format_retrieved_experiences_for_planner(retrieved_exps.get("principle", {}), "principle", "原则")
-    patterns_str = format_retrieved_experiences_for_planner(retrieved_exps.get("pattern", {}), "pattern", "模式")
-    cases_str = format_retrieved_experiences_for_planner(retrieved_exps.get("case", {}), "case", "案例")
+    # Format retrieved experiences
+    principles_str = format_retrieved_experiences_for_planner(retrieved_exps.get("principle", {}), "principle", "Principle")
+    patterns_str = format_retrieved_experiences_for_planner(retrieved_exps.get("pattern", {}), "pattern", "Pattern")
+    cases_str = format_retrieved_experiences_for_planner(retrieved_exps.get("case", {}), "case", "Case")
     
     system_prompt = """As a medical expert, you possess the ability to discern the most relevant fields of expertise needed to address a multiple-choice question encapsulating a specific medical context.
 You can leverage accumulated reasoning patterns from past experiences to improve domain assignment and avoid previously observed errors."""
@@ -132,17 +132,17 @@ You can leverage accumulated reasoning patterns from past experiences to improve
 
 ═══════════════════════════════════════════════════════════════
 
-📖 【Retrieved Relevant Experience】
+📖 [Retrieved Relevant Experience]
 
 The following experiences are retrieved from the experience library. Please consider them when assigning domains:
 
-【Principles】
+[Principles]
 {principles_str}
 
-【Patterns】
+[Patterns]
 {patterns_str}
 
-【Cases】
+[Cases]
 {cases_str}
 
 ⚠️ Note: If the above experiences are not relevant to the current question, please ignore them; 
@@ -170,21 +170,21 @@ Output only the formatted result, no explanation needed."""
 
 def parse_question_domains(response: str, num_domains: int = 3) -> list:
     """
-    解析 LLM 返回的问题领域
+    Parse question domains from LLM response
     
     Args:
-        response: LLM 的原始返回
-        num_domains: 期望的领域数量
+        response: Raw LLM response
+        num_domains: Expected number of domains
     
     Returns:
-        领域列表
+        List of domains
     """
     logging.info(f"🔍 [Planner-Parse] Parsing question domains from response:")
     logging.info("-" * 60)
     logging.info(response)
     logging.info("-" * 60)
     
-    # 尝试匹配 "Medical Field: xxx | yyy | zzz" 格式
+    # Try to match "Medical Field: xxx | yyy | zzz" format
     pattern = r"Medical Field:\s*(.+?)(?:\n|$)"
     match = re.search(pattern, response, re.IGNORECASE)
     
@@ -193,14 +193,14 @@ def parse_question_domains(response: str, num_domains: int = 3) -> list:
         domains = [d.strip() for d in domains_str.split("|") if d.strip()]
         logging.info(f"✅ [Planner-Parse] Matched 'Medical Field:' pattern, extracted: {domains}")
     else:
-        # 尝试直接按 | 分割
+        # Try splitting directly by |
         domains = [d.strip() for d in response.split("|") if d.strip()]
         logging.info(f"⚠️ [Planner-Parse] No 'Medical Field:' pattern found, split by '|': {domains}")
     
-    # 清理并去重
+    # Clean and deduplicate
     domains = [d for d in domains if d]
     
-    # 如果数量不够，用默认值补充
+    # If insufficient, pad with defaults
     default_domains = ["Internal Medicine", "Surgery", "Pediatrics", "Obstetrics", "Gynecology", "Neurology", "Cardiology"]
     if len(domains) < num_domains:
         logging.info(f"⚠️ [Planner-Parse] Domain count {len(domains)} < required {num_domains}, padding with defaults")
@@ -208,7 +208,7 @@ def parse_question_domains(response: str, num_domains: int = 3) -> list:
             idx = len(domains) % len(default_domains)
             domains.append(default_domains[idx])
     
-    # 如果数量太多，截断
+    # If too many, truncate
     if len(domains) > num_domains:
         logging.info(f"⚠️ [Planner-Parse] Domain count {len(domains)} > required {num_domains}, truncating")
         domains = domains[:num_domains]
@@ -219,14 +219,14 @@ def parse_question_domains(response: str, num_domains: int = 3) -> list:
 
 def parse_options_domains(response: str, options_keys: list) -> dict:
     """
-    解析 LLM 返回的选项领域
+    Parse option domains from LLM response
     
     Args:
-        response: LLM 的原始返回
-        options_keys: 选项键列表，如 ['A', 'B', 'C', 'D']
+        response: Raw LLM response
+        options_keys: List of option keys, e.g., ['A', 'B', 'C', 'D']
     
     Returns:
-        选项到领域的字典，如 {'A': ['Cardiology'], 'B': ['Neurology'], ...}
+        Dictionary mapping options to domains, e.g., {'A': ['Cardiology'], 'B': ['Neurology'], ...}
     """
     logging.info(f"🔍 [Planner-Parse] Parsing options domains from response:")
     logging.info("-" * 60)
@@ -236,7 +236,7 @@ def parse_options_domains(response: str, options_keys: list) -> dict:
     result = {}
     
     for key in options_keys:
-        # 尝试匹配 "A - xxx" 或 "A: xxx" 或 "A. xxx" 格式
+        # Try to match "A - xxx" or "A: xxx" or "A. xxx" format
         patterns = [
             (rf"{key}\s*-\s*(.+?)(?:\n|$)", "dash"),
             (rf"{key}\s*:\s*(.+?)(?:\n|$)", "colon"),
@@ -252,14 +252,14 @@ def parse_options_domains(response: str, options_keys: list) -> dict:
                 matched_pattern = ptype
                 break
         
-        # 如果没匹配到，使用默认值
+        # If no match, use default
         if not domain:
             domain = "Internal Medicine"
             logging.info(f"⚠️ [Planner-Parse] Option {key}: no pattern matched, using default: {domain}")
         else:
             logging.info(f"✅ [Planner-Parse] Option {key}: matched '{matched_pattern}' pattern, extracted: {domain}")
         
-        # 分割多个领域（如果有 | 分隔）
+        # Split multiple domains (if separated by |)
         domains = [d.strip() for d in domain.split("|") if d.strip()]
         if not domains:
             domains = [domain]
@@ -279,29 +279,29 @@ def planner_agent(
     top_k: int = 3
 ) -> MedicalState:
     """
-    规划 Agent：分析问题涉及的医疗领域，并为后续科室分析做准备
-    支持经验检索增强
+    Planner Agent: Analyze medical domains involved in the problem and prepare for subsequent department analysis.
+    Supports experience retrieval enhancement.
     
     Args:
-        state: 当前状态，包含 question 和 options
-        llm: LLM 后端
-        exp_library: 经验库（用于检索增强）
-        NUM_QD: 问题需要分类的领域数量
-        NUM_OD: 每个选项需要分类的领域数量
-        top_k: 检索经验数量
+        state: Current state, containing question and options
+        llm: LLM backend
+        exp_library: Experience library (for retrieval enhancement)
+        NUM_QD: Number of domains to classify for the question
+        NUM_OD: Number of domains to classify for each option
+        top_k: Number of experiences to retrieve
     
     Returns:
-        更新后的状态，包含 question_domains, options_domains, analysis
+        Updated state, containing question_domains, options_domains, analysis
     """
     logging.info(f"📝 Planner Agent")
     
     question = state['question']
     options = state['options']
     
-    # 构建检索查询
+    # Build retrieval query
     query = f"{question}"
     
-    # 从经验库检索相关经验（同时检索 golden 和 warning）
+    # Retrieve relevant experiences from experience library (retrieve both golden and warning)
     retrieved_principles = exp_library.retrieve_principles(query, k=top_k)
     retrieved_patterns = exp_library.retrieve_patterns(query, k=top_k)
     retrieved_cases = exp_library.retrieve_cases(query, k=top_k)
@@ -316,7 +316,7 @@ def planner_agent(
                  f"{len(retrieved_patterns.get('golden', []))} golden + {len(retrieved_patterns.get('warning', []))} warning patterns, "
                  f"{len(retrieved_cases.get('golden', []))} golden + {len(retrieved_cases.get('warning', []))} warning cases")
     
-    # Step 1: 获取问题领域（带经验）
+    # Step 1: Get question domains (with experience)
     system_prompt_q, user_prompt_q = get_question_domains_prompt_with_exp(question, NUM_QD, retrieved_exps)
     
     try:
@@ -335,7 +335,7 @@ def planner_agent(
         question_domains = parse_question_domains(response_q, NUM_QD)
         logging.info(f"📋 [Planner-Question] Final domains: {question_domains}")
         
-        # 记录 planner 的分析过程
+        # Record planner's analysis process
         planner_analysis = f"Question Domain Assignment:\n{response_q}"
         
     except Exception as e:
@@ -345,7 +345,7 @@ def planner_agent(
     
     state['question_domains'] = question_domains
     
-    # Step 2: 获取选项领域（带经验）
+    # Step 2: Get option domains (with experience)
     system_prompt_o, user_prompt_o = get_options_domains_prompt_with_exp(question, options, NUM_OD, retrieved_exps)
     try:
         logging.info(f"📤 [Planner-Options] LLM Input (Prompt):")
@@ -364,7 +364,7 @@ def planner_agent(
         options_domains = parse_options_domains(response_o, options_keys)
         logging.info(f"📋 [Planner-Options] Final domains: {options_domains}")
         
-        # 补充 planner 的分析过程
+        # Supplement planner's analysis process
         planner_analysis += f"\n\nOptions Domain Assignment:\n{response_o}"
         
     except Exception as e:
@@ -375,7 +375,7 @@ def planner_agent(
     state['options_domains'] = options_domains
     state['planner_analysis'] = planner_analysis
     
-    # Step 3: 汇总所有需要分析的科室
+    # Step 3: Aggregate all departments to be analyzed
     all_domains = set(question_domains)
     for val in options_domains.values():
         if isinstance(val, str):
@@ -383,7 +383,7 @@ def planner_agent(
         elif isinstance(val, list):
             all_domains.update(val)
     
-    # 初始化分析结果
+    # Initialize analysis results
     state['analysis'] = {domain: "" for domain in all_domains}
     
     logging.info(f"state['analysis']: {state['analysis']}")

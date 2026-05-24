@@ -1,26 +1,26 @@
 """
-医学数据集加载模块
+Medical dataset loading module
 
-支持 MedQA、MedMCQA、PubMedQA 等主流医学问答数据集的解析与加载。
+Supports parsing and loading of mainstream medical QA datasets such as MedQA, MedMCQA, PubMedQA.
 """
 
 import json
-from MAE.agent_state import MedicalState
-from MAE.experience import Experience
+from EMR.agent_state import MedicalState
+from EMR.experience import Experience
 
 
 def load_MedQA(file_path: str) -> list[MedicalState]:
     """
-    加载 MedQA 数据集（JSON Lines 格式）
+    Load MedQA dataset (JSON Lines format)
 
-    文件格式要求：
-        每行一个 JSON 对象，包含 question、options、answer、answer_idx 字段
+    File format requirements:
+        Each line is a JSON object containing question, options, answer, answer_idx fields
 
     Args:
-        file_path: 数据集文件路径
+        file_path: dataset file path
 
     Returns:
-        MedicalState 对象列表
+        List of MedicalState objects
     """
     with open(file_path, "r", encoding="utf-8") as f:
         data = [json.loads(line) for line in f]
@@ -45,16 +45,16 @@ def load_MedQA(file_path: str) -> list[MedicalState]:
 
 def load_MedMCQA(file_path: str) -> list[MedicalState]:
     """
-    加载 MedMCQA 数据集
+    Load MedMCQA dataset
 
     Args:
-        file_path: 数据集文件路径
+        file_path: dataset file path
 
     Returns:
-        MedicalState 对象列表
+        List of MedicalState objects
 
     Raises:
-        NotImplementedError: 该数据集加载器尚未实现
+        NotImplementedError: This dataset loader is not yet implemented
     """
     raise NotImplementedError(
         "MedMCQA dataset loader is not implemented yet. "
@@ -64,16 +64,16 @@ def load_MedMCQA(file_path: str) -> list[MedicalState]:
 
 def load_PubMedQA(file_path: str) -> list[MedicalState]:
     """
-    加载 PubMedQA 数据集
+    Load PubMedQA dataset
 
     Args:
-        file_path: 数据集文件路径
+        file_path: dataset file path
 
     Returns:
-        MedicalState 对象列表
+        List of MedicalState objects
 
     Raises:
-        NotImplementedError: 该数据集加载器尚未实现
+        NotImplementedError: This dataset loader is not yet implemented
     """
     raise NotImplementedError(
         "PubMedQA dataset loader is not implemented yet. "
@@ -83,17 +83,17 @@ def load_PubMedQA(file_path: str) -> list[MedicalState]:
 
 def load_datasets(dataset_name: str, file_path: str) -> list[MedicalState]:
     """
-    通用数据集加载入口
+    General dataset loading entry
 
     Args:
-        dataset_name: 数据集名称，可选 "MedQA"、"MedMCQA"、"PubMedQA"
-        file_path: 数据集文件路径
+        dataset_name: dataset name, options: "MedQA", "MedMCQA", "PubMedQA"
+        file_path: dataset file path
 
     Returns:
-        MedicalState 对象列表
+        List of MedicalState objects
 
     Raises:
-        ValueError: 不支持的数据集名称
+        ValueError: Unsupported dataset name
     """
     loaders = {
         "MedQA": load_MedQA,

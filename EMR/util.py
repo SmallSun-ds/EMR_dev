@@ -1,7 +1,7 @@
 """
-通用工具函数模块
+General utility function module
 
-提供评估结果保存、日志格式化等辅助功能。
+Provides auxiliary functions such as evaluation result saving and log formatting.
 """
 
 import os
@@ -11,12 +11,12 @@ import logging
 
 def save_eval_results(eval_results: list, eval_path: str, accuracy: float) -> None:
     """
-    保存评估结果到 JSON 文件
+    Save evaluation results to JSON file
 
     Args:
-        eval_results: 每个样本的评估结果列表
-        eval_path: 评估结果保存路径
-        accuracy: 平均准确率
+        eval_results: evaluation result list for each sample
+        eval_path: evaluation result save path
+        accuracy: average accuracy
     """
     try:
         correct_count = sum(1 for r in eval_results if r["is_correct"])
@@ -30,7 +30,7 @@ def save_eval_results(eval_results: list, eval_path: str, accuracy: float) -> No
             "results": eval_results,
         }
 
-        # 确保目录存在
+        # Ensure directory exists
         os.makedirs(
             os.path.dirname(eval_path) if os.path.dirname(eval_path) else ".",
             exist_ok=True,

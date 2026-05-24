@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # ============================================================
-# MAE (Medical Multi-Agent system with Experience)
-# 运行脚本示例
+# EMR (Medical Multi-Agent system with Experience)
+# Example run script
 # ============================================================
 
 set -e
 
-# ---------- Train 模式示例（训练并保存经验库） ----------
+# ---------- Train mode example (train and save experience library) ----------
 python run.py \
   --model_name deepseek-chat \
   --api_key "your-api-key-here" \
@@ -20,7 +20,7 @@ python run.py \
   --NUM_OD 2 \
   --mode train
 
-# ---------- Test 模式示例（加载经验库进行评估） ----------
+# ---------- Test mode example (load experience library for evaluation) ----------
 # python run.py \
 #   --model_name deepseek-chat \
 #   --api_key "your-api-key-here" \
