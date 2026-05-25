@@ -1,4 +1,4 @@
-name: mae
+name: emr
 channels:
   - defaults
 dependencies:

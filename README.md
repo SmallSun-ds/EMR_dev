@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏥 EMR — Medical Multi-Agent system with Experience
+# 🏥 EMR — Medical Multi-Agent system with Experience Mining and Reuse
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue.svg?logo=python)](https://www.python.org/)
 [![LangGraph](https://img.shields.io/badge/LangGraph-0.6.7-green.svg)](https://langchain-ai.github.io/langgraph/)
