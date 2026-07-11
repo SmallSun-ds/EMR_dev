@@ -370,7 +370,11 @@ if __name__ == "__main__":
 
     # Load or create experience library
     logging.info(f"📚 Loading/Creating experience library from: {args.exp_path}")
-    exp_library = ExperienceLibrary.from_file(args.exp_path, flag_model=bge_model)
+    exp_library = ExperienceLibrary.from_file(
+        load_path=args.exp_path, 
+        flag_model=bge_model, 
+        api_backend=llm,  
+    )
 
     # Build workflow
     app = get_app(llm, args, exp_library)
