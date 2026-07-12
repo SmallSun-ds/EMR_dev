@@ -67,8 +67,11 @@ def department_agent_single(
     question = state['question']
     options = state['options']
     
-    # Build retrieval query: combine question and department
-    query = f"{question} [{department}]"
+    # Build retrieval query: combine agent role description with clinical data
+    query = (
+        f"As a senior {department} specialist conducting domain-specific clinical analysis, "
+        f"evaluate the following medical case: {question}"
+    )
     
     # Retrieve relevant experiences from experience library (retrieve both golden and warning partitions)
     retrieved_principles = exp_library.retrieve_principles(query, k=top_k)

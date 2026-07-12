@@ -298,8 +298,11 @@ def planner_agent(
     question = state['question']
     options = state['options']
     
-    # Build retrieval query
-    query = f"{question}"
+    # Build retrieval query: combine agent role description with clinical data
+    query = (
+        f"As a medical triage expert responsible for assigning clinical domains, "
+        f"analyze the following medical question and options to identify relevant domains: {question}"
+    )
     
     # Retrieve relevant experiences from experience library (retrieve both golden and warning)
     retrieved_principles = exp_library.retrieve_principles(query, k=top_k)

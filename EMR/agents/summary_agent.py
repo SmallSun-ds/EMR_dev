@@ -78,8 +78,11 @@ def summary_agent(
     # Format options
     options_str = "\n".join([f"{k}. {v}" for k, v in options.items()])
     
-    # Build retrieval query
-    query = f"{question}"
+    # Build retrieval query: combine agent role description with clinical data
+    query = (
+        f"As a senior medical comprehensive diagnosis expert synthesizing multi-department opinions, "
+        f"make a final judgment on the following medical question: {question}"
+    )
     
     # Retrieve relevant experiences from experience library (retrieve both golden and warning partitions simultaneously)
     retrieved_principles = exp_library.retrieve_principles(query, k=top_k)

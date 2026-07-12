@@ -8,7 +8,7 @@ import numpy as np
 from EMR.api_backend import APIBackend
 
 # 配置日志格式
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %((levelname)s)s - %(message)s')
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 # Lazy import of FlagModel (to avoid errors when FlagEmbedding is not installed)
 try:
@@ -62,7 +62,7 @@ class ExperienceLibrary:
         """
         self.flag_model = flag_model
         # 如果未传入 backend，自动实例化默认的 APIBackend
-        self.api_backend = api_backend if api_backend else APIBackend()
+        self.api_backend = api_backend
         self.update_mode = update_mode  # "llm" 或 "semantic"
         
         # ==================== Golden Zone (Successful Experience) ====================
@@ -154,7 +154,7 @@ You must respond in strict JSON format with no markdown wrappers outside the obj
 """
         try:
             # 调用 API 接口
-            response_text = self.api_backend.send_request(prompt)
+            response_text = self.api_backend.get_response(prompt)
             
             # 清理潜在的 markdown json 代码块标记
             if "```json" in response_text:
@@ -382,7 +382,7 @@ You must respond in strict JSON format with no markdown wrappers outside the obj
                 "case": self.retrieve_golden_cases(query, k, threshold),
             },
             "warning": {
-                "principle": self.warning_principle,  # Fallback to direct slice if needed
+                "principle": self.retrieve_warning_principles(query, k, threshold),
                 "pattern": self.retrieve_warning_patterns(query, k, threshold),
                 "case": self.retrieve_warning_cases(query, k, threshold),
             }
